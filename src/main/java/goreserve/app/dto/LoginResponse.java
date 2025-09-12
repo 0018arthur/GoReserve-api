@@ -1,0 +1,26 @@
+package goreserve.app.dto;
+
+public class LoginResponse {
+    private String token;
+
+    private Long expiresIn;
+
+    public String getToken() {
+        return token;
+    }
+
+	public Long getExpiresIn() {
+		return expiresIn;
+	}
+
+	public LoginResponse setExpiresIn(Long expiresIn) {
+		this.expiresIn = expiresIn;
+		return this;
+	}
+
+	public LoginResponse setToken(String token) {
+		this.token = token;
+		return this;
+	}
+
+}

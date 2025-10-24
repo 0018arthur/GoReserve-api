@@ -4,6 +4,7 @@ public enum StatutReservationTable {
     EN_ATTENTE,
     CONFIRMEE,
     ANNULEE,
-    TERMINEE
+    TERMINEE,
+    VALIDEE
 }
 

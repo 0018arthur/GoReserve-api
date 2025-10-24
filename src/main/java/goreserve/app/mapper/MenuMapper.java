@@ -23,37 +23,48 @@ public class MenuMapper {
     }
 
     public Menu toEntity(MenuRequest req) {
-        Menu menu = new Menu();
-        menu.setTrackingId(UUID.randomUUID());
-        menu.setNom(req.getNom());
-        menu.setDescription(req.getDescription());
-        menu.setPrix(req.getPrix());
+        Menu m = new Menu();
+        m.setTrackingId(UUID.randomUUID());
+        m.setNom(req.getNom());
+        m.setDescription(req.getDescription());
+        m.setPrix(req.getPrix());
+        m.setCategorie(req.getCategorie());
+        m.setTempsPreparation(req.getTempsPreparation());
+        m.setEtat(req.getEtat());
+        m.setStatut(req.getStatut());
+        m.setSpecial(req.isSpecial());
 
         if (req.getEtablissementTrackingId() != null) {
             Etablissement etablissement = etablissementRepository.findByTrackingId(req.getEtablissementTrackingId())
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé pour le trackingId fourni."));
-            menu.setEtablissement(etablissement);
+            m.setEtablissement(etablissement);
         } else {
             throw new RuntimeException("Le trackingId de l'établissement est requis.");
         }
 
-        return menu;
+        return m;
     }
 
-    public MenuResponse toResponse(Menu menu) {
+    public MenuResponse toResponse(Menu m) {
         MenuResponse res = new MenuResponse();
-        res.setTrackingId(menu.getTrackingId());
-        res.setNom(menu.getNom());
-        res.setDescription(menu.getDescription());
-        res.setPrix(menu.getPrix());
+        res.setTrackingId(m.getTrackingId());
+        res.setNom(m.getNom());
+        res.setDescription(m.getDescription());
+        res.setPrix(m.getPrix());
+        res.setCategorie(m.getCategorie());
+        res.setTempsPreparation(m.getTempsPreparation());
+        res.setEtat(m.getEtat());
+        res.setStatut(m.getStatut());
+        res.setSpecial(m.isSpecial());
 
-        if (menu.getEtablissement() != null) {
-            res.setNomEtablissement(menu.getEtablissement().getNom());
-            res.setLocalisationEtablissement(menu.getEtablissement().getLocalisation());
+        if (m.getEtablissement() != null) {
+        	res.setEtablissementTrackingId(m.getEtablissement().getTrackingId());
+            res.setNomEtablissement(m.getEtablissement().getNom());
+            res.setLocalisationEtablissement(m.getEtablissement().getLocalisation());
         }
 
-        if (menu.getImages() != null && !menu.getImages().isEmpty()) {
-            List<String> imageUrls = menu.getImages().stream()
+        if (m.getImages() != null && !m.getImages().isEmpty()) {
+            List<String> imageUrls = m.getImages().stream()
                 .map(ImageMenu::getUrl)
                 .collect(Collectors.toList());
             res.setImages(imageUrls);

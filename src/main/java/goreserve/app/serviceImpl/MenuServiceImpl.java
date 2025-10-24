@@ -43,10 +43,16 @@ public class MenuServiceImpl implements MenuService {
     public MenuResponse updateMenu(MenuRequest request, UUID trackingId) {
         Menu menu = menuRepository.findByTrackingId(trackingId)
                 .orElseThrow(() -> new RuntimeException("Le menu n'existe pas."));
-
+        
+        // Mise à jour de tous les champs
         menu.setNom(request.getNom());
         menu.setDescription(request.getDescription());
         menu.setPrix(request.getPrix());
+        menu.setCategorie(request.getCategorie());
+        menu.setTempsPreparation(request.getTempsPreparation());
+        menu.setEtat(request.getEtat());
+        menu.setStatut(request.getStatut());
+        menu.setSpecial(request.isSpecial());
 
         Etablissement etablissement = etablissementRepository.findByTrackingId(request.getEtablissementTrackingId())
                 .orElseThrow(() -> new RuntimeException("Établissement introuvable pour le trackingId fourni."));

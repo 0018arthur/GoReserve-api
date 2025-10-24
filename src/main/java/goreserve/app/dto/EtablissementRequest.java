@@ -17,6 +17,8 @@ public class EtablissementRequest {
 
     private List<String> imageEtablissementUrls;           
     private List<String> imageLicenceExploitationUrls; 
+    
+    private boolean reservationTable;
 
     public String getNom() {
         return nom;
@@ -81,5 +83,14 @@ public class EtablissementRequest {
     public void setImageLicenceExploitationUrls(List<String> imageLicenceExploitationUrls) {
         this.imageLicenceExploitationUrls = imageLicenceExploitationUrls;
     }
+
+	public boolean isReservationTable() {
+		return reservationTable;
+	}
+
+	public void setReservationTable(boolean reservationTable) {
+		this.reservationTable = reservationTable;
+	}
+    
 }
 

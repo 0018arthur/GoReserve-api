@@ -53,5 +53,19 @@ public class ReservationChambreController {
         reservationChambreService.deleteReservationChambre(trackingId);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+    
+    @PostMapping("checkin/{trackingId}")
+    public ResponseEntity<String> checkIn(@PathVariable UUID trackingId) {
+        String message = reservationChambreService.checkIn(trackingId);
+        return ResponseEntity.ok(message);
+    }
+    
+    @GetMapping("gerant/{gerantId}")
+    public ResponseEntity<List<ReservationChambreResponse>> getReservationsByGerant(@PathVariable UUID gerantId) {
+        List<ReservationChambreResponse> list = reservationChambreService.getReservationsByGerant(gerantId);
+        return ResponseEntity.ok(list);
+    }
+
+
 }
 

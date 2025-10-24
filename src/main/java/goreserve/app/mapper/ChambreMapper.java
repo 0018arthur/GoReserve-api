@@ -28,7 +28,15 @@ public class ChambreMapper {
         c.setNumero(req.getNumero());
         c.setType(req.getType());
         c.setPrixParNuit(req.getPrixParNuit());
+        c.setPrixReservation(req.getPrixReservation());
+        c.setCapacite(req.getCapacite());
+        c.setDescription(req.getDescription());
+        c.setSurface(req.getSurface());
+        c.setEtage(req.getEtage());
+        c.setVue(req.getVue());
+        c.setWifi(req.isWifi());
         c.setEtat(req.getEtat());
+        c.setStatut(req.getStatut());
 
         if (req.getEtablissementTrackingId() != null) {
             Etablissement etablissement = etablissementRepository.findByTrackingId(req.getEtablissementTrackingId())
@@ -47,9 +55,19 @@ public class ChambreMapper {
         res.setNumero(c.getNumero());
         res.setType(c.getType());
         res.setPrixParNuit(c.getPrixParNuit());
+        res.setPrixReservation(c.getPrixReservation());
+        res.setCapacite(c.getCapacite());
+        res.setDescription(c.getDescription());
+        res.setSurface(c.getSurface());
+        res.setEtage(c.getEtage());
+        res.setVue(c.getVue());
+        res.setWifi(c.isWifi());
         res.setEtat(c.getEtat());
+        res.setStatut(c.getStatut());
+        res.setReservations(c.getReservations());
 
         if (c.getEtablissement() != null) {
+        	res.setEtablissementTrackingId(c.getEtablissement().getTrackingId());
             res.setNomEtablissement(c.getEtablissement().getNom());
             res.setLocalisationEtablissement(c.getEtablissement().getLocalisation());
         }
@@ -66,4 +84,3 @@ public class ChambreMapper {
         return res;
     }
 }
-

@@ -4,6 +4,6 @@ public enum EtatChambre {
     DISPONIBLE,
     RESERVEE,
     OCCUPEE,
-    HORS_SERVICE
+    EN_MAINTENANCE
 }
 

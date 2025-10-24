@@ -17,9 +17,12 @@ public class EtablissementResponse {
 
     private String nomGerant;
     private String prenomGerant;
+    private UUID tTrackingId;
 
     private List<String> imagesEtablissement;
     private List<String> imagesLicenceExploitation;
+    
+    private boolean reservationTable;
 
     public UUID getTrackingId() {
         return trackingId;
@@ -100,5 +103,19 @@ public class EtablissementResponse {
     public void setImagesLicenceExploitation(List<String> imagesLicenceExploitation) {
         this.imagesLicenceExploitation = imagesLicenceExploitation;
     }
+
+	public boolean isReservationTable() {
+		return reservationTable;
+	}
+
+	public void setReservationTable(boolean reservationTable) {
+		this.reservationTable = reservationTable;
+	}
+	public UUID getGerantTrackingId() {
+		return tTrackingId;
+	}
+	public void setGerantTrackingId(UUID gerantTrackingId) {
+		this.tTrackingId = gerantTrackingId;
+	}
 }
 

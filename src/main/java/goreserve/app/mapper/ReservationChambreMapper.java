@@ -8,10 +8,13 @@ import org.springframework.stereotype.Component;
 
 import goreserve.app.dto.ReservationChambreRequest;
 import goreserve.app.dto.ReservationChambreResponse;
+import goreserve.app.dto.ServiceReservationChambreResponse;
 import goreserve.app.entity.Chambre;
+import goreserve.app.entity.ImageChambre;
 import goreserve.app.entity.ReservationChambre;
-import goreserve.app.entity.TableRestaurant;
+import goreserve.app.entity.ServiceReservationChambre;
 import goreserve.app.entity.Utilisateur;
+import goreserve.app.enums.StatutReservationChambre;
 import goreserve.app.repository.ChambreRepository;
 import goreserve.app.repository.UtilisateurRepository;
 
@@ -26,47 +29,105 @@ public class ReservationChambreMapper {
         this.chambreRepository = chambreRepository;
     }
 
+    // ---------- Request -> Entity ----------
     public ReservationChambre toEntity(ReservationChambreRequest req) {
         ReservationChambre r = new ReservationChambre();
         r.setTrackingId(UUID.randomUUID());
-        r.setDateDebut(req.getDateDebut());
-        r.setDateFin(req.getDateFin());
-        r.setStatut(req.getStatut());
+
+        // Dates et heures
+        r.setDateArrivee(req.getDateArrivee());
+        r.setDateDepart(req.getDateDepart());
+        r.setHeureArrivee(req.getHeureArrivee());
+        r.setHeureDepart(req.getHeureDepart());
+
+        // Infos invités
+        r.setNombreAdultes(req.getNombreAdultes());
+        r.setNombreEnfants(req.getNombreEnfants());
+
+        // Infos client
+        r.setNomComplet(req.getNomComplet());
+        r.setEmail(req.getEmail());
+        r.setTelephone(req.getTelephone());
+
+        // Paiement et réservation
+        r.setMoyenPaiement(req.getMoyenPaiement());
+        r.setCommentaires(req.getCommentaires());
+
+        r.setTotal(req.getTotal());
+        r.setNombreNuits(req.getNombreNuits());
+        r.setMontantPayeEnLigne(req.getMontantPayeEnLigne());
+        r.setMontantAPayerALArrivee(req.getMontantAPayerALArrivee());
+
+        r.setStatut(req.getStatut() != null ? req.getStatut() : StatutReservationChambre.CONFIRMEE);
+
+        // Récupérer la chambre
+        if (req.getChambreId() != null) {
+            Chambre chambre = chambreRepository.findByTrackingId(req.getChambreId())
+                    .orElseThrow(() -> new RuntimeException("Chambre non trouvée pour l'identifiant fourni."));
+            r.setChambre(chambre);
+        } else {
+            throw new RuntimeException("Le trackingId de la chambre est requis.");
+        }
 
         // Récupérer l'utilisateur via le trackingId
-        if (req.getClientTrackingId() != null) {
-            Utilisateur utilisateur = utilisateurRepository.findByTrackingId(req.getClientTrackingId())
+        if (req.getUtilisateurTrackingId() != null) {
+            Utilisateur utilisateur = utilisateurRepository.findByTrackingId(req.getUtilisateurTrackingId())
                     .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé pour l'identifiant fourni."));
             r.setClient(utilisateur);
         } else {
             throw new RuntimeException("Le trackingId de l'utilisateur est requis.");
         }
-        
-     // Récupérer les chambres
-        if (req.getChambreTrackingIds() != null && !req.getChambreTrackingIds().isEmpty()) {
-            List<Chambre> chambres = req.getChambreTrackingIds().stream()
-                    .map(id -> chambreRepository.findByTrackingId(id)
-                            .orElseThrow(() -> new RuntimeException("Chambre non trouvée pour l'identifiant : " + id)))
-                    .collect(Collectors.toList());
-
-            	r.setChambres(chambres);
-        } else {
-            throw new RuntimeException("Au moins un trackingId de chambre est requis.");
-        }
 
         return r;
     }
 
+    // ---------- Entity -> Response ----------
     public ReservationChambreResponse toResponse(ReservationChambre r) {
         ReservationChambreResponse res = new ReservationChambreResponse();
         res.setTrackingId(r.getTrackingId());
-        res.setDateDebut(r.getDateDebut());
-        res.setDateFin(r.getDateFin());
+
+        // Dates et heures
+        res.setDateArrivee(r.getDateArrivee());
+        res.setDateDepart(r.getDateDepart());
+        res.setHeureArrivee(r.getHeureArrivee());
+        res.setHeureDepart(r.getHeureDepart());
+
+        // Infos invités
+        res.setNombreAdultes(r.getNombreAdultes());
+        res.setNombreEnfants(r.getNombreEnfants());
+
+        // Infos client
+        res.setNomComplet(r.getNomComplet());
+        res.setEmail(r.getEmail());
+        res.setTelephone(r.getTelephone());
+
+        // Paiement et réservation
+        res.setMoyenPaiement(r.getMoyenPaiement());
+        res.setCommentaires(r.getCommentaires());
+        res.setTotal(r.getTotal());
+        res.setNombreNuits(r.getNombreNuits());
+        res.setMontantPayeEnLigne(r.getMontantPayeEnLigne());
+        res.setMontantAPayerALArrivee(r.getMontantAPayerALArrivee());
+        res.setQrCode(r.getQrCode());
         res.setStatut(r.getStatut());
+
+        // Chambre et client
+        res.setChambreId(r.getChambre().getTrackingId());
+        res.setUtilisateurTrackingId(r.getClient().getTrackingId());
         res.setNomUtilisateur(r.getClient().getNom());
         res.setPrenomUtilisateur(r.getClient().getPrenom());
-        if (r.getChambres() != null && !r.getChambres().isEmpty()) {
-            res.setChambres(r.getChambres());
+        res.setTypeChambre(r.getChambre().getType());
+        res.setNumeroChambre(r.getChambre().getNumero());
+        res.setEtablissementTrackingId(r.getChambre().getEtablissement().getTrackingId());
+        res.setEtablissementNom(r.getChambre().getEtablissement().getNom());
+        
+        if (r.getChambre().getImages() != null && !r.getChambre().getImages().isEmpty()) {
+            List<String> imageUrls = r.getChambre().getImages().stream()
+                    .map(ImageChambre::getUrl)
+                    .collect(Collectors.toList());
+            res.setImagesChambre(imageUrls);
+        } else {
+            res.setImagesChambre(List.of());
         }
 
         return res;

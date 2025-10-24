@@ -32,6 +32,7 @@ public class EtablissementMapper {
         e.setCategorie(req.getCategorie());
         e.setLocalisation(req.getLocalisation());
         e.setContact(req.getContact());
+        e.setReservationTable(req.isReservationTable());
 
         if (req.getGerantTrackingId() != null) {
         	Utilisateur utilisateur = utilisateurRepository.findByTrackingId(req.getGerantTrackingId())
@@ -52,10 +53,12 @@ public class EtablissementMapper {
         res.setCategorie(e.getCategorie());
         res.setLocalisation(e.getLocalisation());
         res.setContact(e.getContact());
+        res.setReservationTable(e.isReservationTable());
 
         if (e.getGerant() != null) {
             res.setNomGerant(e.getGerant().getNom());
             res.setPrenomGerant(e.getGerant().getPrenom());
+            res.setGerantTrackingId(e.getGerant().getTrackingId());
         }
 
 

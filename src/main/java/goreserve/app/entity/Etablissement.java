@@ -51,6 +51,8 @@ public class Etablissement {
 	@OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL)
 	private List<DocumentLicenceExploitation> imagesLicenceExploitation = new ArrayList<>();
     
+    @Column(nullable=true)
+    private boolean reservationTable = false;
     
 
 	public Long getId() {
@@ -135,7 +137,14 @@ public class Etablissement {
 		this.imagesEtablissement = imagesEtablissement;
 	}
 
-    
+	public boolean isReservationTable() {
+		return reservationTable;
+	}
+
+	public void setReservationTable(boolean reservationTable) {
+		this.reservationTable = reservationTable;
+	}
+
     
 }
 

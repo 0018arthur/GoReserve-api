@@ -10,7 +10,7 @@ public interface CommandeService {
 
     CommandeResponse createCommande(CommandeRequest request);
 
-    CommandeResponse updateCommande(CommandeRequest request, UUID trackingId);
+    CommandeResponse updateCommande(UUID trackingId, CommandeRequest request);
 
     void deleteCommande(UUID trackingId);
 

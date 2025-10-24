@@ -1,36 +1,25 @@
 package goreserve.app.dto;
 
 
-import java.util.List;
 import java.util.UUID;
 
 import goreserve.app.enums.StatutCommande;
 
 public class CommandeRequest {
-
-    private List<Long> menuIds; 
-    
-    private double prixTotal;
     
     private UUID utilisateurTrackingId;
     
+    private String adresseLivraison;
+    
     private StatutCommande statut; 
-
-    public List<Long> getMenuIds() {
-        return menuIds;
-    }
-
-    public void setMenuIds(List<Long> menuIds) {
-        this.menuIds = menuIds;
-    }
-
-    public double getPrixTotal() {
-		return prixTotal;
-	}
-
-	public void setPrixTotal(double prixTotal) {
-		this.prixTotal = prixTotal;
-	}
+    
+    private String modePaiement;
+    
+    private UUID panierTrackingId;
+    
+    private double prixTotal;
+    
+    private UUID livreurTrackingId;
 
 	public UUID getUtilisateurTrackingId() {
 		return utilisateurTrackingId;
@@ -47,4 +36,42 @@ public class CommandeRequest {
     public void setStatut(StatutCommande statut) {
         this.statut = statut;
     }
+
+	public String getAdresseLivraison() {
+		return adresseLivraison;
+	}
+
+	public void setAdresseLivraison(String adresseLivraison) {
+		this.adresseLivraison = adresseLivraison;
+	}
+
+	public String getModePaiement() {
+		return modePaiement;
+	}
+
+	public void setModePaiement(String modePaiement) {
+		this.modePaiement = modePaiement;
+	}
+
+	public UUID getPanierTrackingId() {
+		return panierTrackingId;
+	}
+
+	public void setPanierTrackingId(UUID panierTrackingId) {
+		this.panierTrackingId = panierTrackingId;
+	}
+	public double getPrixTotal() {
+		return prixTotal;
+	}
+	public void setPrixTotal(double prixTotal) {
+		this.prixTotal = prixTotal;
+	}
+
+	public UUID getLivreurTrackingId() {
+		return livreurTrackingId;
+	}
+
+	public void setLivreurTrackingId(UUID livreurTrackingId) {
+		this.livreurTrackingId = livreurTrackingId;
+	}
 }

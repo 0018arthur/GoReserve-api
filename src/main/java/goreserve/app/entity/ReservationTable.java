@@ -7,6 +7,7 @@ import java.util.UUID;
 
 
 import goreserve.app.enums.StatutReservationTable;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -16,6 +17,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.JoinColumn;
 
 
@@ -26,23 +28,25 @@ public class ReservationTable {
     private Long id;
     private UUID trackingId;
 		    
-    private LocalDate date;
-    private LocalTime heure;
-    private int nombreDePersonnes;
+    private LocalDate dateReservation;
+    private String heureReservation;
+    private int nombrePersonnes;
+    
+    private String nomClient;
+    private String email;
+    private String telephone;
     
     @Enumerated(EnumType.STRING)
     private StatutReservationTable statut = StatutReservationTable.EN_ATTENTE;
 
     @ManyToOne
     private Utilisateur client;
-
-    @ManyToMany
-    @JoinTable(
-        name = "reservation_table_table",
-        joinColumns = @JoinColumn(name = "reservation_id"),
-        inverseJoinColumns = @JoinColumn(name = "table_id")
-    )
-    private List<TableRestaurant> tablesRestaurant;
+    
+    @ManyToOne
+    private Etablissement etablissement;
+    
+    @OneToOne(mappedBy = "reservationTable", cascade = CascadeType.ALL)
+    private FactureReservationTable facture;
 
 	public Long getId() {
 		return id;
@@ -60,20 +64,52 @@ public class ReservationTable {
 		this.trackingId = trackingId;
 	}
 
-	public LocalDate getDate() {
-		return date;
+	public LocalDate getDateReservation() {
+		return dateReservation;
 	}
 
-	public void setDate(LocalDate date) {
-		this.date = date;
+	public void setDateReservation(LocalDate dateReservation) {
+		this.dateReservation = dateReservation;
 	}
 
-	public LocalTime getHeure() {
-		return heure;
+	public String getHeureReservation() {
+		return heureReservation;
 	}
 
-	public void setHeure(LocalTime heure) {
-		this.heure = heure;
+	public void setHeureReservation(String heureReservation) {
+		this.heureReservation = heureReservation;
+	}
+
+	public int getNombrePersonnes() {
+		return nombrePersonnes;
+	}
+
+	public void setNombrePersonnes(int nombrePersonnes) {
+		this.nombrePersonnes = nombrePersonnes;
+	}
+
+	public String getNomClient() {
+		return nomClient;
+	}
+
+	public void setNomClient(String nomClient) {
+		this.nomClient = nomClient;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getTelephone() {
+		return telephone;
+	}
+
+	public void setTelephone(String telephone) {
+		this.telephone = telephone;
 	}
 
 	public StatutReservationTable getStatut() {
@@ -92,22 +128,21 @@ public class ReservationTable {
 		this.client = client;
 	}
 
-	public List<TableRestaurant> getTablesRestaurant() {
-		return tablesRestaurant;
+	public Etablissement getEtablissement() {
+		return etablissement;
 	}
 
-	public void setTablesRestaurant(List<TableRestaurant> tablesRestaurant) {
-		tablesRestaurant = tablesRestaurant;
+	public void setEtablissement(Etablissement etablissement) {
+		this.etablissement = etablissement;
 	}
 
-	public int getNombreDePersonnes() {
-		return nombreDePersonnes;
+	public FactureReservationTable getFacture() {
+		return facture;
 	}
 
-	public void setNombreDePersonnes(int nombreDePersonnes) {
-		this.nombreDePersonnes = nombreDePersonnes;
+	public void setFacture(FactureReservationTable facture) {
+		this.facture = facture;
 	}
-    
 	
     
 }

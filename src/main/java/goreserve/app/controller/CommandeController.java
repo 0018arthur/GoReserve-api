@@ -42,8 +42,8 @@ public class CommandeController {
     }
 
     @PutMapping("{id}")
-    public ResponseEntity<CommandeResponse> updateCommande(@RequestBody CommandeRequest request, @PathVariable("id") UUID trackingId) {
-        CommandeResponse response = commandeService.updateCommande(request, trackingId);
+    public ResponseEntity<CommandeResponse> updateCommande(@PathVariable("id") UUID trackingId, @RequestBody CommandeRequest request) {
+        CommandeResponse response = commandeService.updateCommande(trackingId, request);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

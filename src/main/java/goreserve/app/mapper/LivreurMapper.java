@@ -49,6 +49,7 @@ public class LivreurMapper {
         if (livreur.getUtilisateur() != null) {
             res.setNomUtilisateur(livreur.getUtilisateur().getNom());
             res.setPrenomUtilisateur(livreur.getUtilisateur().getPrenom());
+            res.setUtilisateurTrackingId(livreur.getUtilisateur().getTrackingId());
         }
 
         return res;

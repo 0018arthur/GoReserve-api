@@ -34,9 +34,6 @@ public class ChambreServiceImpl implements ChambreService {
 
     @Override
     public ChambreResponse createChambre(ChambreRequest request) {
-        Etablissement etablissement = etablissementRepository.findByTrackingId(request.getEtablissementTrackingId())
-                .orElseThrow(() -> new RuntimeException("Établissement introuvable pour le trackingId fourni."));
-
         Chambre chambre = chambreMapper.toEntity(request);
         Chambre saved = chambreRepository.save(chambre);
         return chambreMapper.toResponse(saved);
@@ -47,10 +44,19 @@ public class ChambreServiceImpl implements ChambreService {
         Chambre chambre = chambreRepository.findByTrackingId(trackingId)
                 .orElseThrow(() -> new RuntimeException("La chambre n'existe pas."));
 
+        // Mise à jour de tous les champs
         chambre.setNumero(request.getNumero());
         chambre.setType(request.getType());
         chambre.setPrixParNuit(request.getPrixParNuit());
+        chambre.setPrixReservation(request.getPrixReservation());
         chambre.setEtat(request.getEtat());
+        chambre.setStatut(request.getStatut());
+        chambre.setCapacite(request.getCapacite());
+        chambre.setDescription(request.getDescription());
+        chambre.setSurface(request.getSurface());
+        chambre.setEtage(request.getEtage());
+        chambre.setVue(request.getVue());
+        chambre.setWifi(request.isWifi());
 
         Etablissement etablissement = etablissementRepository.findByTrackingId(request.getEtablissementTrackingId())
                 .orElseThrow(() -> new RuntimeException("Établissement introuvable pour le trackingId fourni."));
@@ -92,4 +98,3 @@ public class ChambreServiceImpl implements ChambreService {
         return chambreMapper.toResponse(chambre);
     }
 }
-

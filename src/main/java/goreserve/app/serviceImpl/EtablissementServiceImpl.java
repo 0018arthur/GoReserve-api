@@ -44,6 +44,7 @@ public class EtablissementServiceImpl implements EtablissementService {
         etablissement.setCategorie(request.getCategorie());
         etablissement.setLocalisation(request.getLocalisation());
         etablissement.setContact(request.getContact());
+        etablissement.setReservationTable(request.isReservationTable());
 
 
         Etablissement updated = etablissementRepository.save(etablissement);

@@ -1,5 +1,6 @@
 package goreserve.app.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,4 +15,8 @@ public interface ReservationChambreRepository extends JpaRepository<ReservationC
     
     @Query("SELECT rc FROM ReservationChambre rc WHERE rc.trackingId = :x")
     Optional<ReservationChambre> findByTrackingId(@Param("x") UUID trackingId);
+    
+    @Query(" SELECT r FROM ReservationChambre r WHERE r.chambre.etablissement.gerant.trackingId = :gerantId")
+    List<ReservationChambre> findByGerantTrackingId(@Param("gerantId") UUID gerantId);
+
 }

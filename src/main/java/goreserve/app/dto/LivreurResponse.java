@@ -12,6 +12,7 @@ public class LivreurResponse {
 
     private String nomUtilisateur;
     private String prenomUtilisateur;
+    private UUID utilisateurTrackingId;
 
 
     public UUID getTrackingId() {
@@ -62,7 +63,12 @@ public class LivreurResponse {
 		this.disponibilite = disponibilite;
 	}
     
-    
+    public UUID getUtilisateurTrackingId() {
+		return utilisateurTrackingId;
+	}
+    public void setUtilisateurTrackingId(UUID utilisateurTrackingId) {
+		this.utilisateurTrackingId = utilisateurTrackingId;
+	}
 
 }
 

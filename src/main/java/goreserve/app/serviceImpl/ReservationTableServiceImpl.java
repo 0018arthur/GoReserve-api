@@ -2,17 +2,18 @@ package goreserve.app.serviceImpl;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
 import goreserve.app.dto.ReservationTableRequest;
 import goreserve.app.dto.ReservationTableResponse;
+import goreserve.app.entity.Etablissement;
 import goreserve.app.entity.ReservationTable;
-import goreserve.app.entity.TableRestaurant;
+import goreserve.app.entity.Utilisateur;
 import goreserve.app.mapper.ReservationTableMapper;
+import goreserve.app.repository.EtablissementRepository;
 import goreserve.app.repository.ReservationTableRepository;
-import goreserve.app.repository.TableRestaurantRepository;
+import goreserve.app.repository.UtilisateurRepository;
 import goreserve.app.service.ReservationTableService;
 import jakarta.transaction.Transactional;
 
@@ -22,15 +23,18 @@ public class ReservationTableServiceImpl implements ReservationTableService {
 
     private final ReservationTableMapper reservationTableMapper;
     private final ReservationTableRepository reservationTableRepository;
-    private final TableRestaurantRepository tableRestaurantRepository;
+    private final UtilisateurRepository utilisateurRepository;
+    private final EtablissementRepository etablissementRepository;
 
     public ReservationTableServiceImpl(
             ReservationTableMapper reservationTableMapper,
             ReservationTableRepository reservationTableRepository,
-            TableRestaurantRepository tableRestaurantRepository) {
+            UtilisateurRepository utilisateurRepository,
+            EtablissementRepository etablissementRepository) {
         this.reservationTableMapper = reservationTableMapper;
         this.reservationTableRepository = reservationTableRepository;
-        this.tableRestaurantRepository = tableRestaurantRepository;
+        this.utilisateurRepository = utilisateurRepository;
+        this.etablissementRepository = etablissementRepository;
     }
 
     @Override
@@ -45,20 +49,31 @@ public class ReservationTableServiceImpl implements ReservationTableService {
         ReservationTable r = reservationTableRepository.findByTrackingId(trackingId)
                 .orElseThrow(() -> new RuntimeException("La réservation n'existe pas."));
 
-        r.setDate(request.getDate());
-        r.setNombreDePersonnes(request.getNombreDePersonnes());
-        r.setHeure(request.getHeure());
+        r.setDateReservation(request.getDateReservation());
+        r.setNombrePersonnes(request.getNombrePersonnes());
+        r.setHeureReservation(request.getHeureReservation());
         r.setStatut(request.getStatut());
-        if (request.getTableTrackingIds() != null && !request.getTableTrackingIds().isEmpty()) {
-            List<TableRestaurant> tables = request.getTableTrackingIds().stream()
-                    .map(id -> tableRestaurantRepository.findByTrackingId(id)
-                            .orElseThrow(() -> new RuntimeException("Table non trouvée pour l'identifiant : " + id)))
-                    .collect(Collectors.toList());
-
-            r.setTablesRestaurant(tables);
+        r.setNomClient(request.getNomClient());
+        r.setEmail(request.getEmail());
+        r.setTelephone(request.getTelephone());
+     // Récupérer l'utilisateur (client)
+        if (request.getUtilisateurTrackingId() != null) {
+            Utilisateur client = utilisateurRepository.findByTrackingId(request.getUtilisateurTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Client non trouvé pour l'identifiant fourni."));
+            r.setClient(client);
         } else {
-            throw new RuntimeException("Au moins un trackingId de table est requis.");
+            throw new RuntimeException("Le trackingId du client est requis.");
         }
+        
+        // Récupérer l'etablissement
+        if (request.getEtablissementTrackingId() != null) {
+            Etablissement etablissement = etablissementRepository.findByTrackingId(request.getEtablissementTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Etablissement non trouvé pour l'identifiant fourni."));
+            r.setEtablissement(etablissement);
+        } else {
+            throw new RuntimeException("Le trackingId du l'etablissement est requis.");
+        }
+        
 
         ReservationTable updated = reservationTableRepository.save(r);
         return reservationTableMapper.toResponse(updated);

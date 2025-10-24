@@ -8,10 +8,15 @@ import org.springframework.stereotype.Service;
 import goreserve.app.dto.CommandeRequest;
 import goreserve.app.dto.CommandeResponse;
 import goreserve.app.entity.Commande;
-import goreserve.app.entity.Menu;
+import goreserve.app.entity.Livreur;
+import goreserve.app.entity.Panier;
+import goreserve.app.entity.Utilisateur;
 import goreserve.app.mapper.CommandeMapper;
 import goreserve.app.repository.CommandeRepository;
 import goreserve.app.repository.MenuRepository;
+import goreserve.app.repository.PanierRepository;
+import goreserve.app.repository.UtilisateurRepository;
+import goreserve.app.repository.LivreurRepository;
 import goreserve.app.service.CommandeService;
 import jakarta.transaction.Transactional;
 
@@ -21,43 +26,64 @@ public class CommandeServiceImpl implements CommandeService {
 
     private final CommandeMapper commandeMapper;
     private final CommandeRepository commandeRepository;
-    private final MenuRepository menuRepository;
+    private final UtilisateurRepository utilisateurRepository;
+    private final PanierRepository panierRepository;
+    private final LivreurRepository LivreurRepository;
 
     public CommandeServiceImpl(
             CommandeMapper commandeMapper,
             CommandeRepository commandeRepository,
-            MenuRepository menuRepository) {
+            MenuRepository menuRepository,
+			UtilisateurRepository utilisateurRepository,
+			PanierRepository panierRepository,
+			LivreurRepository LivreurRepository) {
         this.commandeMapper = commandeMapper;
         this.commandeRepository = commandeRepository;
-        this.menuRepository = menuRepository;
+        this.utilisateurRepository = utilisateurRepository;
+        this.panierRepository = panierRepository;
+        this.LivreurRepository = LivreurRepository;
     }
 
     @Override
     public CommandeResponse createCommande(CommandeRequest request) {
-        List<Menu> menus = menuRepository.findAllById(request.getMenuIds());
-
-        if (menus.isEmpty()) {
-            throw new RuntimeException("Aucun menu valide trouvé pour les IDs fournis.");
-        }
-
-        Commande commande = commandeMapper.toEntity(request, menus);
+        Commande commande = commandeMapper.toEntity(request);
         Commande saved = commandeRepository.save(commande);
         return commandeMapper.toResponse(saved);
     }
 
     @Override
-    public CommandeResponse updateCommande(CommandeRequest request, UUID trackingId) {
+    public CommandeResponse updateCommande(UUID trackingId, CommandeRequest request) {
         Commande commande = commandeRepository.findByTrackingId(trackingId)
                 .orElseThrow(() -> new RuntimeException("La commande n'existe pas."));
 
         commande.setStatut(request.getStatut());
-
-        List<Menu> menus = menuRepository.findAllById(request.getMenuIds());
-        if (menus.isEmpty()) {
-            throw new RuntimeException("Menus introuvables pour les IDs fournis.");
+        commande.setModePaiement(request.getModePaiement());
+        commande.setAdresseLivraison(request.getAdresseLivraison());
+        commande.setPrixTotal(request.getPrixTotal());
+        commande.setDateHeureCommande(commande.getDateHeureCommande());
+        if (request.getUtilisateurTrackingId() != null) {
+            Utilisateur utilisateur = utilisateurRepository.findByTrackingId(request.getUtilisateurTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé pour le trackingId fourni."));
+            commande.setClient(utilisateur);
+        } else {
+            throw new RuntimeException("Le trackingId de l'utilisateur est requis.");
         }
-
-        commande.setMenus(menus);
+        
+        if (request.getPanierTrackingId() != null) {
+            Panier panier = panierRepository.findByTrackingId(request.getPanierTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Panier non trouvé pour le trackingId fourni."));
+            commande.setPanier(panier);
+        } else {
+            throw new RuntimeException("Le trackingId du panier est requis.");
+        }
+        // Le livreur est optionnel lors de la mise à jour du statut
+        // Il n'est requis que lors de l'assignement explicite d'un livreur
+        if (request.getLivreurTrackingId() != null) {
+            Livreur livreur = LivreurRepository.findByTrackingId(request.getLivreurTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Livreur non trouvé pour le trackingId fourni."));
+            commande.setLivreur(livreur);
+        }
+        // Sinon, on garde le livreur existant (ou null si pas encore assigné)
 
         Commande updated = commandeRepository.save(commande);
         return commandeMapper.toResponse(updated);

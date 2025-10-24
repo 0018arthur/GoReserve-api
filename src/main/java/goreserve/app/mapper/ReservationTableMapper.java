@@ -1,59 +1,60 @@
 package goreserve.app.mapper;
 
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
+
 
 import org.springframework.stereotype.Component;
 
 import goreserve.app.dto.ReservationTableRequest;
 import goreserve.app.dto.ReservationTableResponse;
 import goreserve.app.entity.Utilisateur;
+import goreserve.app.enums.StatutReservationTable;
+import goreserve.app.entity.Etablissement;
 import goreserve.app.entity.ReservationTable;
-import goreserve.app.entity.TableRestaurant;
 import goreserve.app.repository.UtilisateurRepository;
-import goreserve.app.repository.TableRestaurantRepository;
+import goreserve.app.repository.EtablissementRepository;
 
 @Component
 public class ReservationTableMapper {
 
     private final UtilisateurRepository utilisateurRepository;
-    private final TableRestaurantRepository tableRestaurantRepository;
+    private final EtablissementRepository etablissementRepository;
 
     public ReservationTableMapper(UtilisateurRepository utilisateurRepository,
-                                  TableRestaurantRepository tableRestaurantRepository) {
+    		EtablissementRepository etablissementRepository) {
         this.utilisateurRepository = utilisateurRepository;
-        this.tableRestaurantRepository = tableRestaurantRepository;
+        this.etablissementRepository = etablissementRepository;
     }
 
     public ReservationTable toEntity(ReservationTableRequest req) {
         ReservationTable reservation = new ReservationTable();
         reservation.setTrackingId(UUID.randomUUID());
-        reservation.setDate(req.getDate());
-        reservation.setHeure(req.getHeure());
-        reservation.setStatut(req.getStatut());
-        reservation.setNombreDePersonnes(req.getNombreDePersonnes());
+        reservation.setDateReservation(req.getDateReservation());
+        reservation.setHeureReservation(req.getHeureReservation());
+        reservation.setStatut(StatutReservationTable.EN_ATTENTE);
+        reservation.setNombrePersonnes(req.getNombrePersonnes());
+        reservation.setNomClient(req.getNomClient());
+        reservation.setEmail(req.getEmail());
+        reservation.setTelephone(req.getTelephone());
 
         // Récupérer l'utilisateur (client)
-        if (req.getClientTrackingId() != null) {
-            Utilisateur client = utilisateurRepository.findByTrackingId(req.getClientTrackingId())
+        if (req.getUtilisateurTrackingId() != null) {
+            Utilisateur client = utilisateurRepository.findByTrackingId(req.getUtilisateurTrackingId())
                     .orElseThrow(() -> new RuntimeException("Client non trouvé pour l'identifiant fourni."));
             reservation.setClient(client);
         } else {
             throw new RuntimeException("Le trackingId du client est requis.");
         }
-
-        // Récupérer les tables
-        if (req.getTableTrackingIds() != null && !req.getTableTrackingIds().isEmpty()) {
-            List<TableRestaurant> tables = req.getTableTrackingIds().stream()
-                    .map(id -> tableRestaurantRepository.findByTrackingId(id)
-                            .orElseThrow(() -> new RuntimeException("Table non trouvée pour l'identifiant : " + id)))
-                    .collect(Collectors.toList());
-
-            reservation.setTablesRestaurant(tables);
+        
+        // Récupérer l'etablissement
+        if (req.getEtablissementTrackingId() != null) {
+            Etablissement etablissement = etablissementRepository.findByTrackingId(req.getEtablissementTrackingId())
+                    .orElseThrow(() -> new RuntimeException("Etablissement non trouvé pour l'identifiant fourni."));
+            reservation.setEtablissement(etablissement);
         } else {
-            throw new RuntimeException("Au moins un trackingId de table est requis.");
+            throw new RuntimeException("Le trackingId du l'etablissement est requis.");
         }
+
 
         return reservation;
     }
@@ -61,20 +62,16 @@ public class ReservationTableMapper {
     public ReservationTableResponse toResponse(ReservationTable r) {
         ReservationTableResponse res = new ReservationTableResponse();
         res.setTrackingId(r.getTrackingId());
-        res.setDate(r.getDate());
-        res.setHeure(r.getHeure());
+        res.setDateReservation(r.getDateReservation());
+        res.setHeureReservation(r.getHeureReservation());
         res.setStatut(r.getStatut());
-        res.setNombreDePersonnes(r.getNombreDePersonnes());
-
-        if (r.getClient() != null) {
-            res.setNomClient(r.getClient().getNom());
-            res.setPrenomClient(r.getClient().getPrenom());
-        }
-
-        if (r.getTablesRestaurant() != null && !r.getTablesRestaurant().isEmpty()) {
-            res.setTablesRestaurant(r.getTablesRestaurant());
-        }
-
+        res.setNombrePersonnes(r.getNombrePersonnes());
+        res.setNomClient(r.getNomClient());
+		res.setEmail(r.getEmail());
+		res.setTelephone(r.getTelephone());
+		res.setUtilisateurTrackingId(r.getClient().getTrackingId());
+		res.setEtablissementTrackingId(r.getEtablissement().getTrackingId());
+		res.setEtablissementNom(r.getEtablissement().getNom());
 
         return res;
     }

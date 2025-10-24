@@ -1,37 +1,59 @@
 package goreserve.app.entity;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 import goreserve.app.enums.StatutCommande;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 
 @Entity
 public class Commande {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    
     private UUID trackingId;
 
-    private LocalDateTime dateCommande;
+    private LocalDateTime dateHeureCommande;
+    
+    @Column(nullable = true)
     private double prixTotal;
     
-    @Enumerated(EnumType.STRING)
+    private String modePaiement;
+    
+    private String adresseLivraison;
+    
+    public String getAdresseLivraison() {
+		return adresseLivraison;
+	}
+
+	public void setAdresseLivraison(String adresseLivraison) {
+		this.adresseLivraison = adresseLivraison;
+	}
+
+	@Enumerated(EnumType.STRING)
     private StatutCommande statut = StatutCommande.EN_ATTENTE;
 
     @ManyToOne
+	@JoinColumn(name="clientId")
     private Utilisateur client;
+    
+    @ManyToOne
+	@JoinColumn(name="livreurId", nullable = true)	
+    private Livreur livreur;
 
-    @ManyToMany
-    private List<Menu> menus;
+    @OneToOne
+	@JoinColumn(name="pranierId")
+	private Panier panier;
 
 	public Long getId() {
 		return id;
@@ -49,12 +71,12 @@ public class Commande {
 		this.trackingId = trackingId;
 	}
 
-	public LocalDateTime getDateCommande() {
-		return dateCommande;
+	public LocalDateTime getDateHeureCommande() {
+		return dateHeureCommande;
 	}
 
-	public void setDateCommande(LocalDateTime dateCommande) {
-		this.dateCommande = dateCommande;
+	public void setDateHeureCommande(LocalDateTime dateHeureCommande) {
+		this.dateHeureCommande = dateHeureCommande;
 	}
 
 	public double getPrixTotal() {
@@ -81,14 +103,27 @@ public class Commande {
 		this.client = client;
 	}
 
-	public List<Menu> getMenus() {
-		return menus;
+	public Panier getPanier() {
+		return panier;
 	}
 
-	public void setMenus(List<Menu> menus) {
-		this.menus = menus;
+	public void setPanier(Panier panier) {
+		this.panier = panier;
+	}
+
+	public String getModePaiement() {
+		return modePaiement;
+	}
+
+	public void setModePaiement(String modePaiement) {
+		this.modePaiement = modePaiement;
 	}
     
-    
+	public Livreur getLivreur() {
+		return livreur;
+	}
+	public void setLivreur(Livreur livreur) {
+		this.livreur = livreur;
+	}
 }
 

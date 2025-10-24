@@ -17,4 +17,9 @@ public interface ReservationChambreService {
     List<ReservationChambreResponse> listeReservationChambre();
 
     ReservationChambreResponse getReservationChambre(UUID trackingId);
+    
+    String checkIn(UUID trackingId);
+    
+    List<ReservationChambreResponse> getReservationsByGerant(UUID gerantId);
+
 }

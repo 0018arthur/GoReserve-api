@@ -1,71 +1,96 @@
 package goreserve.app.dto;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.List;
 import java.util.UUID;
 
 import goreserve.app.enums.StatutReservationTable;
 
 public class ReservationTableRequest {
 
-    private LocalDate date;
-    private LocalTime heure;
-    private int nombreDePersonnes;
+    private LocalDate dateReservation;
+    private String heureReservation;
+    private int nombrePersonnes;
+
+    private String nomClient;
+    private String email;
+    private String telephone;
+
     private StatutReservationTable statut;
 
-    private UUID clientTrackingId;  
-      
-    private List<UUID> tableTrackingIds;
+    private UUID utilisateurTrackingId;
+    private UUID etablissementTrackingId;
 
-    public LocalDate getDate() {
-        return date;
+    public LocalDate getDateReservation() {
+        return dateReservation;
     }
 
-    public void setDate(LocalDate date) {
-        this.date = date;
+    public void setDateReservation(LocalDate dateReservation) {
+        this.dateReservation = dateReservation;
     }
 
-    public LocalTime getHeure() {
-        return heure;
+    public String getHeureReservation() {
+        return heureReservation;
     }
 
-    public void setHeure(LocalTime heure) {
-        this.heure = heure;
+    public void setHeureReservation(String heureReservation) {
+        this.heureReservation = heureReservation;
+    }
+
+    public int getNombrePersonnes() {
+        return nombrePersonnes;
+    }
+
+    public void setNombrePersonnes(int nombrePersonnes) {
+        this.nombrePersonnes = nombrePersonnes;
+    }
+
+    public String getNomClient() {
+        return nomClient;
+    }
+
+    public void setNomClient(String nomClient) {
+        this.nomClient = nomClient;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
     }
 
     public StatutReservationTable getStatut() {
-		return statut;
-	}
-
-	public void setStatut(StatutReservationTable statut) {
-		this.statut = statut;
-	}
-
-	public UUID getClientTrackingId() {
-        return clientTrackingId;
+        return statut;
     }
 
-    public void setClientTrackingId(UUID clientTrackingId) {
-        this.clientTrackingId = clientTrackingId;
+    public void setStatut(StatutReservationTable statut) {
+        this.statut = statut;
     }
 
-	public List<UUID> getTableTrackingIds() {
-		return tableTrackingIds;
-	}
+    public UUID getUtilisateurTrackingId() {
+        return utilisateurTrackingId;
+    }
 
-	public void setTableTrackingIds(List<UUID> tableTrackingIds) {
-		this.tableTrackingIds = tableTrackingIds;
-	}
+    public void setUtilisateurTrackingId(UUID utilisateurTrackingId) {
+        this.utilisateurTrackingId = utilisateurTrackingId;
+    }
 
-	public int getNombreDePersonnes() {
-		return nombreDePersonnes;
-	}
+    public UUID getEtablissementTrackingId() {
+        return etablissementTrackingId;
+    }
 
-	public void setNombreDePersonnes(int nombreDePersonnes) {
-		this.nombreDePersonnes = nombreDePersonnes;
-	}
-	
-	
+    public void setEtablissementTrackingId(UUID etablissementTrackingId) {
+        this.etablissementTrackingId = etablissementTrackingId;
+    }
+    
     
 }
